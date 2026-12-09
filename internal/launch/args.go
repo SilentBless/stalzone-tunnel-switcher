@@ -7,7 +7,7 @@ import (
 	"github.com/SilentBless/stalzone-tunnel-switcher/internal/tunnel"
 )
 
-const overridePrefix = "Droxy_address_override."
+const overridePrefix = "-Droxy_address_override."
 
 func Args(original []string, settings tunnel.Settings) []string {
 	var overrides []string

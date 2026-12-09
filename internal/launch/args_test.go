@@ -13,9 +13,9 @@ func TestArgs(t *testing.T) {
 		`C:\Games\STALZONE\start_protected_game.exe`,
 		`Game folder\`,
 		"",
-		"Droxy_address_override.ru=192.0.2.1:29450",
-		"Droxy_address_override.eu=192.0.2.2:29450",
-		"Droxy_address_override.ru=192.0.2.3:29450",
+		"-Droxy_address_override.ru=192.0.2.1:29450",
+		"-Droxy_address_override.eu=192.0.2.2:29450",
+		"-Droxy_address_override.ru=192.0.2.3:29450",
 	}
 	tests := []struct {
 		name       string
@@ -30,7 +30,7 @@ func TestArgs(t *testing.T) {
 				{Region: tunnel.RegionNA, Address: "[2001:db8::5]:29451"},
 			},
 			[]string{original[0], original[1], original[2], original[4],
-				"Droxy_address_override.ru=192.0.2.4:29450", "Droxy_address_override.na=[2001:db8::5]:29451"},
+				"-Droxy_address_override.ru=192.0.2.4:29450", "-Droxy_address_override.na=[2001:db8::5]:29451"},
 		},
 		{
 			"invalid selection leaves launcher override intact",
