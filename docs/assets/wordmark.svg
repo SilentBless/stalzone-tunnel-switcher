@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="354" height="44" viewBox="0 0 354 44" role="img" aria-labelledby="title">
-  <title id="title">STALZONE Tunnel Switcher</title>
-  <path fill="#52798A" d="M0 0h130v44H0z"/>
-  <path fill="#7A3D3D" d="M130 0h224v44H130z"/>
-  <g fill="#E8DFC9" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="21" font-weight="700">
-    <text x="65" y="29" text-anchor="middle">STALZONE</text>
-    <text x="242" y="29" text-anchor="middle">Tunnel Switcher</text>
-  </g>
-</svg>
