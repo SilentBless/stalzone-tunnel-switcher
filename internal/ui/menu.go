@@ -737,9 +737,9 @@ func statusLines(catalog *i18n.Catalog, lang i18n.Language, entries []installer.
 		case !e.Installed:
 			lines = append(lines, catalog.T(lang, i18n.StatusNotInstalled, e.Target))
 		case e.Owned:
-			lines = append(lines, catalog.T(lang, i18n.StatusInstalled, e.Target, e.Debugger))
+			lines = append(lines, catalog.T(lang, i18n.StatusInstalled, e.Target))
 		default:
-			lines = append(lines, catalog.T(lang, i18n.StatusForeign, e.Target, e.Debugger))
+			lines = append(lines, catalog.T(lang, i18n.StatusForeign, e.Target))
 		}
 	}
 	return lines
@@ -759,7 +759,7 @@ func installWarning(catalog *i18n.Catalog, lang i18n.Language) string {
 			return catalog.T(lang, i18n.StatusReadFailed, entry.Target, entry.Err.Error())
 		}
 		if entry.Installed && !entry.Owned {
-			return catalog.T(lang, i18n.WarnHookOther, entry.Debugger)
+			return catalog.T(lang, i18n.WarnHookOther, entry.Target)
 		}
 	}
 	return ""

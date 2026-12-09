@@ -24,7 +24,6 @@ type Entry struct {
 	Target    string
 	Installed bool
 	Owned     bool
-	Debugger  string
 	Err       error
 }
 
@@ -185,7 +184,6 @@ func readEntry(key registry.Key, path string) Entry {
 	value, kind, err := key.GetStringValue(debuggerValue)
 	if err == nil {
 		entry.Installed = true
-		entry.Debugger = value
 		entry.Owned = kind == registry.SZ && strings.EqualFold(value, command(path))
 	} else if !errors.Is(err, registry.ErrNotExist) {
 		entry.Err = fmt.Errorf("read IFEO Debugger: %w", err)

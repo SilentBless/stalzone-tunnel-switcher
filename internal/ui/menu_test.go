@@ -23,8 +23,8 @@ func TestStatusDistinguishesLauncherDebuggerStates(t *testing.T) {
 		want  string
 	}{
 		{"missing", installer.Entry{}, "start_protected_game.exe: not installed"},
-		{"owned", installer.Entry{Installed: true, Owned: true, Debugger: "service.exe"}, "start_protected_game.exe: installed (service.exe)"},
-		{"foreign", installer.Entry{Installed: true, Debugger: "other.exe"}, "start_protected_game.exe: another debugger is registered (other.exe)"},
+		{"owned", installer.Entry{Installed: true, Owned: true}, "start_protected_game.exe: installed"},
+		{"foreign", installer.Entry{Installed: true}, "start_protected_game.exe: another debugger is registered"},
 		{"unreadable", installer.Entry{Err: errors.New("access denied")}, "Could not check start_protected_game.exe: access denied"},
 	}
 	for _, tt := range tests {

@@ -3,7 +3,6 @@ package ui
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"strings"
 	"time"
 
@@ -446,22 +445,9 @@ func (m *menuModel) updateTunnel(msg tea.Msg) (tea.Cmd, bool) {
 		view.checking = false
 		view.freshSuccess = msg.err == nil
 		m.tunnelMenu.probes[msg.target.Key()] = view
-		for index, sample := range msg.samples {
+		for _, sample := range msg.samples {
 			m.tunnelMenu.roundCache.Record(msg.target, sample.result, sample.err, sample.measuredAt)
 			m.tunnelMenu.cache.Record(msg.target, sample.result, sample.err, sample.measuredAt)
-			if sample.err == nil {
-				slog.Info(
-					"tunnel probe reply",
-					"region", msg.target.Region,
-					"pool", msg.target.Pool,
-					"node", msg.target.Endpoint.Name,
-					"round", m.tunnelMenu.probeRound,
-					"probe", index+1,
-					"client_rtt_ms", float64(sample.result.ClientRTT)/float64(time.Millisecond),
-					"server_rtt_ms", sample.result.ServerRTT.Milliseconds(),
-					"limit_reached", sample.result.LimitReached,
-				)
-			}
 		}
 		if m.tunnelMenu.pending > 0 {
 			m.tunnelMenu.pending--
@@ -474,15 +460,6 @@ func (m *menuModel) updateTunnel(msg tea.Msg) (tea.Cmd, bool) {
 			m.tunnelMenu.probeCancel = nil
 		}
 
-		_, replies := m.tunnelRoundCounts()
-		slog.Info(
-			"tunnel probe round completed",
-			"region", m.tunnelMenu.region,
-			"round", m.tunnelMenu.probeRound,
-			"targets", len(m.tunnelMenu.targets),
-			"replies", replies,
-			"no_reply", len(m.tunnelMenu.targets)-replies,
-		)
 		if err := tunnel.SaveCache(m.tunnelMenu.cache.Clone()); err != nil {
 			return m.setNotice(
 				noticeError,
@@ -807,7 +784,9 @@ func (m menuModel) tunnelResultItems() []menuItem {
 			index+1,
 			result.Target.Pool,
 			result.Target.Endpoint.Name,
-			m.t(i18n.TunnelResultScore, fmt.Sprintf("%.1f", result.Score)),
+			m.t(i18n.TunnelResultSummary,
+				formatTunnelLatency(result.Metrics.Median),
+				fmt.Sprintf("%.0f%%", result.Metrics.LossRate*100)),
 		)
 		items = append(items, menuItem{
 			label:    label,

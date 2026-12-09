@@ -107,7 +107,7 @@ const (
 	TunnelComplete               Key = "tunnel.complete"
 	TunnelResultSeries           Key = "tunnel.result.series"
 	TunnelResultProvisional      Key = "tunnel.result.provisional"
-	TunnelResultScore            Key = "tunnel.result.score"
+	TunnelResultSummary          Key = "tunnel.result.summary"
 	TunnelResultProgress         Key = "tunnel.result.progress"
 	TunnelModePingLabel          Key = "tunnel.mode.ping.label"
 	TunnelModePingDetail         Key = "tunnel.mode.ping.detail"
