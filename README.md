@@ -1,11 +1,11 @@
-# STALZONE Tunnel Switcher
+# ![STALZONE Tunnel Switcher](docs/assets/wordmark.svg)
 
 [English](README.en.md)
 
-[![Downloads](https://img.shields.io/github/downloads/SilentBless/stalzone-tunnel-switcher/total?label=Downloads&color=52798A)](https://github.com/SilentBless/stalzone-tunnel-switcher/releases)
-[![Latest](https://img.shields.io/github/v/release/SilentBless/stalzone-tunnel-switcher?label=Latest&color=9BCBB1)](https://github.com/SilentBless/stalzone-tunnel-switcher/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/SilentBless/stalzone-tunnel-switcher/total?label=Downloads&labelColor=141A22&color=52798A&style=flat-square)](https://github.com/SilentBless/stalzone-tunnel-switcher/releases)
+[![Latest](https://img.shields.io/github/v/release/SilentBless/stalzone-tunnel-switcher?label=Latest&labelColor=141A22&color=7A3D3D&style=flat-square)](https://github.com/SilentBless/stalzone-tunnel-switcher/releases/latest)
 
-<!-- Скриншот: docs/assets/screenshot.png -->
+![Главное меню STALZONE Tunnel Switcher](docs/assets/screenshot.png)
 
 ## Установка
 
