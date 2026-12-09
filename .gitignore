@@ -1,0 +1,13 @@
+*.exe
+/build/
+__debug_bin*
+
+*.log
+.env
+.DS_Store
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

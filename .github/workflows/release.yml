@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  release:
+    needs: check
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+
+      - name: Build Windows x64 binaries
+        shell: bash
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          info=github.com/SilentBless/stalzone-tunnel-switcher/internal/buildinfo
+          ldflags="-s -w -X ${info}.Version=${GITHUB_REF_NAME} -X ${info}.Commit=${GITHUB_SHA::7}"
+          go build -trimpath -ldflags="$ldflags" -o build/cli.exe ./cmd/cli
+          go build -trimpath -ldflags="$ldflags -H=windowsgui" -o build/service.exe ./cmd/service
+
+      - name: Package release zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/cli.exe, build/service.exe, langs, LICENSE `
+            -DestinationPath build/tunnel-switcher.zip
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/tunnel-switcher.zip --verify-tag --generate-notes
