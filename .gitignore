@@ -1,4 +1,5 @@
 *.exe
+*.syso
 /build/
 __debug_bin*
 

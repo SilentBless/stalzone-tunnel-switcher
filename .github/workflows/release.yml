@@ -25,6 +25,17 @@ jobs:
         with:
           go-version: "1.25"
 
+      - name: Generate Windows icon and version resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          version="${GITHUB_REF_NAME#v}"
+          go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64 \
+            --out build/rsrc --file-version "$version" --product-version "$version"
+          cp build/rsrc_windows_amd64.syso cmd/cli/
+          cp build/rsrc_windows_amd64.syso cmd/service/
+
       - name: Build Windows x64 binaries
         shell: bash
         env:
