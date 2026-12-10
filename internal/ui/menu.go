@@ -2,6 +2,7 @@
 package ui
 
 import (
+	"os/exec"
 	"strings"
 	"time"
 
@@ -112,6 +113,16 @@ func (m menuModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case actionResultMsg:
 		return m, m.setNotice(msg.kind, msg.text)
+	case tunnelExportMsg:
+		switch {
+		case msg.err != nil:
+			return m, m.setNotice(noticeError, m.t(i18n.NoticeExportFailed, msg.err.Error()))
+		case msg.empty:
+			return m, m.setNotice(noticeWarning, m.t(i18n.NoticeExportNone))
+		default:
+			openInNotepad(msg.path)
+			return m, m.setNotice(noticeSuccess, m.t(i18n.NoticeExportDone, msg.path))
+		}
 	case clearNoticeMsg:
 		if m.noticeID == msg.id {
 			m.clearNotice()
@@ -287,6 +298,13 @@ func (m menuModel) mainItems() []menuItem {
 			run: func(m *menuModel) tea.Cmd {
 				m.openLanguage()
 				return nil
+			},
+		},
+		{
+			label:  m.t(i18n.MainExportLabel),
+			detail: m.t(i18n.MainExportDetail),
+			run: func(m *menuModel) tea.Cmd {
+				return m.exportTunnels()
 			},
 		},
 		{
@@ -710,6 +728,13 @@ func installCmd(catalog *i18n.Catalog, lang i18n.Language) tea.Cmd {
 			return actionResultMsg{kind: noticeSuccess, text: catalog.T(lang, i18n.NoticeInstallDone)}
 		}
 	}
+}
+
+func openInNotepad(path string) {
+	if path == "" {
+		return
+	}
+	_ = exec.Command("notepad.exe", path).Start() // .Start() doesn't block parent
 }
 
 func uninstallCmd(catalog *i18n.Catalog, lang i18n.Language) tea.Cmd {

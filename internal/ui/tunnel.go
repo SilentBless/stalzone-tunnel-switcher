@@ -76,6 +76,27 @@ type tunnelProbeMsg struct {
 	samples []tunnelProbeSample
 }
 
+type tunnelExportMsg struct {
+	path  string
+	err   error
+	empty bool
+}
+
+func (m *menuModel) exportTunnels() tea.Cmd {
+	catalogs := m.tunnelMenu.catalogs
+	m.setStickyNotice(noticeInfo, m.t(i18n.NoticeExporting))
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		fetched := tunnel.FetchAll(ctx, catalogs)
+		if len(fetched) == 0 {
+			return tunnelExportMsg{empty: true}
+		}
+		path, err := tunnel.SaveExport(fetched)
+		return tunnelExportMsg{path: path, err: err}
+	}
+}
+
 func (m *menuModel) openTunnel() tea.Cmd {
 	m.stopTunnelProbes()
 	m.stopTunnelCatalog()

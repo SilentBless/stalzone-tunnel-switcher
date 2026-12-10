@@ -10,6 +10,8 @@
 "main.tunnel.detail" = "Проверить туннели и выбрать один для каждого региона."
 "main.language.label" = "Язык"
 "main.language.detail" = "Изменить язык интерфейса."
+"main.export.label" = "Экспорт туннелей"
+"main.export.detail" = "Сохранить список туннелей из API в txt файл."
 "main.exit.label" = "Выход"
 "main.exit.detail" = "Закрыть меню."
 
@@ -107,6 +109,10 @@
 "notice.tunnel.settings_load" = "Не удалось загрузить overrides.json; изменения отключены: {{.Arg0}}"
 "notice.tunnel.settings" = "Не удалось обновить overrides.json: {{.Arg0}}"
 "notice.tunnel.cache" = "Не удалось обновить кэш статистики туннелей: {{.Arg0}}"
+"notice.exporting" = "В процессе... Подождите 10 секунд, пожалуйста"
+"notice.export.done" = "Туннели сохранены и открыты: {{.Arg0}}"
+"notice.export.none" = "Не удалось получить списки туннелей ни для одного региона."
+"notice.export.failed" = "Не удалось сохранить туннели: {{.Arg0}}"
 
 "status.installed" = "{{.Arg0}}: переключатель установлен"
 "status.not_installed" = "{{.Arg0}}: переключатель не установлен"

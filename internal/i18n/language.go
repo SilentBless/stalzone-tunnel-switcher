@@ -36,6 +36,8 @@ const (
 	MainTunnelDetail    Key = "main.tunnel.detail"
 	MainLanguageLabel   Key = "main.language.label"
 	MainLanguageDetail  Key = "main.language.detail"
+	MainExportLabel     Key = "main.export.label"
+	MainExportDetail    Key = "main.export.detail"
 	MainExitLabel       Key = "main.exit.label"
 	MainExitDetail      Key = "main.exit.detail"
 
@@ -133,6 +135,10 @@ const (
 	NoticeTunnelSettingsLoad Key = "notice.tunnel.settings_load"
 	NoticeTunnelSettings     Key = "notice.tunnel.settings"
 	NoticeTunnelCache        Key = "notice.tunnel.cache"
+	NoticeExporting          Key = "notice.exporting"
+	NoticeExportDone         Key = "notice.export.done"
+	NoticeExportNone         Key = "notice.export.none"
+	NoticeExportFailed       Key = "notice.export.failed"
 
 	StatusInstalled    Key = "status.installed"
 	StatusNotInstalled Key = "status.not_installed"

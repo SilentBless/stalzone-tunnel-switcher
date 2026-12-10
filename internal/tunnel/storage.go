@@ -143,7 +143,10 @@ func writeJSON(path string, value any, maxBytes int64) error {
 	if err != nil {
 		return fmt.Errorf("marshal %s: %w", filepath.Base(path), err)
 	}
-	data = append(data, '\n')
+	return writeFile(path, append(data, '\n'), maxBytes)
+}
+
+func writeFile(path string, data []byte, maxBytes int64) error {
 	if int64(len(data)) > maxBytes {
 		return fmt.Errorf("%s exceeds %d bytes", filepath.Base(path), maxBytes)
 	}

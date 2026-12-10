@@ -10,6 +10,8 @@
 "main.tunnel.detail" = "Test tunnels and choose one for each region."
 "main.language.label" = "Language"
 "main.language.detail" = "Change the interface language."
+"main.export.label" = "Export tunnels"
+"main.export.detail" = "Save the tunnel list from the API to txt file."
 "main.exit.label" = "Exit"
 "main.exit.detail" = "Close the menu."
 
@@ -107,6 +109,10 @@
 "notice.tunnel.settings_load" = "Could not load overrides.json; changes are disabled: {{.Arg0}}"
 "notice.tunnel.settings" = "Could not update overrides.json: {{.Arg0}}"
 "notice.tunnel.cache" = "Could not update tunnel statistics cache: {{.Arg0}}"
+"notice.exporting" = "In progress... Wait 10 seconds, please"
+"notice.export.done" = "Tunnels saved and opened: {{.Arg0}}"
+"notice.export.none" = "Could not fetch tunnel lists for any region."
+"notice.export.failed" = "Could not save tunnels: {{.Arg0}}"
 
 "status.installed" = "{{.Arg0}}: installed"
 "status.not_installed" = "{{.Arg0}}: not installed"
