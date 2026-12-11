@@ -1,6 +1,7 @@
 package launch_test
 
 import (
+	"context"
 	"slices"
 	"testing"
 
@@ -44,9 +45,24 @@ func TestArgs(t *testing.T) {
 			for _, selection := range tt.selections {
 				settings.SetOverride(selection)
 			}
-			if got := launch.Args(original, settings); !slices.Equal(got, tt.want) {
+			if got := launch.Args(t.Context(), original, settings); !slices.Equal(got, tt.want) {
 				t.Fatalf("Args() = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestCanceledLaunchSearchPreservesLauncherAndOtherRegions(t *testing.T) {
+	settings := tunnel.DefaultSettings()
+	settings.AutoRegion = tunnel.RegionRU
+	settings.SetOverride(tunnel.Selection{Region: tunnel.RegionRU, Address: "192.0.2.10:29450"})
+	settings.SetOverride(tunnel.Selection{Region: tunnel.RegionEU, Address: "192.0.2.20:29450"})
+	original := []string{"game.exe", "-Droxy_address_override.ru=192.0.2.30:29450"}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	got := launch.Args(ctx, original, settings)
+	want := []string{original[0], original[1], "-Droxy_address_override.eu=192.0.2.20:29450"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("Args() = %q, want %q", got, want)
 	}
 }

@@ -15,10 +15,6 @@ import (
 )
 
 const (
-	tunnelSearchProbeCount    = 10
-	tunnelProbeConcurrency    = 8
-	tunnelProbeInterval       = 100 * time.Millisecond
-	tunnelMinimumReplies      = 5
 	tunnelPriorityHeadStart   = 35 * time.Millisecond
 	tunnelResultCandidateRows = 5
 	tunnelResultActionRows    = 4
@@ -103,6 +99,51 @@ func (m *menuModel) exportTunnels() tea.Cmd {
 		}
 		return tunnelExportMsg{path: path, err: err, missing: strings.Join(missing, ", ")}
 	}
+}
+
+func (m *menuModel) openAutoRegion() tea.Cmd {
+	m.screen = screenAutoRegion
+	m.selected = 0
+	m.clearNotice()
+	m.tunnelMenu.settings, m.tunnelMenu.settingsErr = tunnel.LoadSettings()
+	if m.tunnelSettingsLocked() {
+		return m.tunnelSettingsLoadNotice()
+	}
+	for i, region := range tunnel.Regions() {
+		if m.tunnelMenu.settings.AutoRegion == region {
+			m.selected = i + 1
+			break
+		}
+	}
+	return nil
+}
+
+func (m menuModel) autoRegionItems() []menuItem {
+	regions := tunnel.Regions()
+	items := make([]menuItem, 0, len(regions)+2)
+	option := func(region tunnel.Region, label, detail string) menuItem {
+		return menuItem{
+			label:    label,
+			detail:   detail,
+			active:   !m.tunnelSettingsLocked() && m.tunnelMenu.settings.AutoRegion == region,
+			disabled: m.tunnelSettingsLocked(),
+			run: func(m *menuModel) tea.Cmd {
+				next := m.tunnelMenu.settings.Clone()
+				next.AutoRegion = region
+				if err := tunnel.SaveSettings(next); err != nil {
+					return m.setNotice(noticeError, m.t(i18n.NoticeTunnelSettings, err.Error()))
+				}
+				m.tunnelMenu.settings = next
+				m.clearNotice()
+				return nil
+			},
+		}
+	}
+	items = append(items, option("", m.t(i18n.AutoRegionOff), m.t(i18n.AutoRegionOffDetail)))
+	for _, region := range regions {
+		items = append(items, option(region, region.Label(), m.t(i18n.AutoRegionUseDetail, region.Label())))
+	}
+	return append(items, m.tunnelBackItem(m.t(i18n.BackMain), (*menuModel).openMain))
 }
 
 func (m *menuModel) openTunnel() tea.Cmd {
@@ -350,10 +391,10 @@ func (m *menuModel) startTunnelRound(targets []tunnel.Target) tea.Cmd {
 	}
 
 	commands := make([]tea.Cmd, 0, len(prioritized))
-	slots := make(chan struct{}, tunnelProbeConcurrency)
+	slots := make(chan struct{}, tunnel.ProbeConcurrency)
 	count := 1
 	if m.screen == screenTunnelResults {
-		count = tunnelSearchProbeCount
+		count = tunnel.SearchProbeCount
 	}
 	for _, target := range prioritized {
 		view := m.tunnelMenu.probes[target.Key()]
@@ -388,41 +429,21 @@ func tunnelProbeCmd(
 			msg.err = err
 			return msg
 		}
+		if delay > 0 {
+			timer := time.NewTimer(delay)
+			select {
+			case <-timer.C:
+			case <-ctx.Done():
+				timer.Stop()
+				msg.err = ctx.Err()
+				return msg
+			}
+		}
 		msg.samples = make([]tunnelProbeSample, 0, count)
 		replied := false
-		for attempt := range count {
-			if attempt > 0 {
-				delay = tunnelProbeInterval
-			}
-			if delay > 0 {
-				timer := time.NewTimer(delay)
-				select {
-				case <-timer.C:
-				case <-ctx.Done():
-					timer.Stop()
-					msg.err = ctx.Err()
-					return msg
-				}
-			}
-			select {
-			case slots <- struct{}{}:
-			case <-ctx.Done():
-				msg.err = ctx.Err()
-				return msg
-			}
-			if err := ctx.Err(); err != nil {
-				<-slots
-				msg.err = err
-				return msg
-			}
-			result, err := (tunnel.Prober{Timeout: tunnel.ProbeTimeout}).Probe(ctx, target.Endpoint)
-			<-slots
-			if ctx.Err() != nil {
-				msg.err = ctx.Err()
-				return msg
-			}
+		err := tunnel.ProbeSeries(ctx, target, count, slots, func(result tunnel.ProbeResult, err error, measuredAt time.Time) {
 			msg.samples = append(msg.samples, tunnelProbeSample{
-				result: result, err: err, measuredAt: time.Now().UTC(),
+				result: result, err: err, measuredAt: measuredAt,
 			})
 			if err == nil {
 				msg.result = result
@@ -430,8 +451,10 @@ func tunnelProbeCmd(
 			} else {
 				msg.err = err
 			}
-		}
-		if replied {
+		})
+		if err != nil {
+			msg.err = err
+		} else if replied {
 			msg.err = nil
 		}
 		return msg
@@ -650,7 +673,7 @@ func (m menuModel) tunnelSearchItems() []menuItem {
 	return []menuItem{
 		{
 			label:  m.t(i18n.TunnelRunSearchLabel),
-			detail: m.t(i18n.TunnelRunSearchDetail),
+			detail: m.t(i18n.TunnelRunSearchDetail, tunnel.SearchProbeCount),
 			run: func(m *menuModel) tea.Cmd {
 				return m.startTunnelSearch()
 			},
@@ -761,7 +784,7 @@ func (m menuModel) tunnelResultItems() []menuItem {
 		)
 	}
 	if m.tunnelMenu.pending > 0 || (len(ranked) > 0 && best < 0) {
-		useBestDetail = m.t(i18n.TunnelResultProvisional)
+		useBestDetail = m.t(i18n.TunnelResultProvisional, tunnel.MinimumReplies)
 	}
 	items = append(items, menuItem{
 		label:    m.t(i18n.TunnelUseBestLabel),
@@ -848,7 +871,7 @@ func bestTunnelResultIndex(ranked []tunnel.RankedTarget, pending int) int {
 		return -1
 	}
 	for index, result := range ranked {
-		if result.Metrics.Successes >= tunnelMinimumReplies {
+		if result.Metrics.Successes >= tunnel.MinimumReplies {
 			return index
 		}
 	}
@@ -987,7 +1010,7 @@ func (m menuModel) tunnelBody() string {
 		done, replies := m.tunnelRoundCounts()
 		if m.tunnelMenu.pending > 0 {
 			if m.screen == screenTunnelResults {
-				return infoStyle.Render(m.t(i18n.TunnelResultProgress, done, total, tunnelSearchProbeCount))
+				return infoStyle.Render(m.t(i18n.TunnelResultProgress, done, total, tunnel.SearchProbeCount))
 			}
 			return infoStyle.Render(
 				m.t(
@@ -1218,8 +1241,8 @@ func (m menuModel) tunnelResultDetail(result tunnel.RankedTarget) string {
 		formatTunnelDuration(current.ClientRTT+current.ServerRTT),
 		formatTunnelLatency(result.Metrics.Max),
 	)
-	if m.tunnelMenu.pending > 0 || result.Metrics.Successes < tunnelMinimumReplies {
-		detail += "\n" + m.t(i18n.TunnelResultProvisional)
+	if m.tunnelMenu.pending > 0 || result.Metrics.Successes < tunnel.MinimumReplies {
+		detail += "\n" + m.t(i18n.TunnelResultProvisional, tunnel.MinimumReplies)
 	}
 	return detail
 }

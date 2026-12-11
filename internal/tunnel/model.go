@@ -177,6 +177,7 @@ type Settings struct {
 	Version         int                  `json:"version"`
 	TunnelOverrides map[Region]Selection `json:"tunnel_overrides,omitempty"`
 	TunnelSearch    SearchSettings       `json:"tunnel_search,omitempty"`
+	AutoRegion      Region               `json:"auto_region,omitempty"`
 
 	// TunnelOverride is read only to migrate preview builds that stored a
 	// single selection. Normalize moves it into TunnelOverrides before saving.
@@ -260,6 +261,9 @@ func (s Settings) Validate() error {
 	}
 	if !s.TunnelSearch.Mode.Valid() {
 		return fmt.Errorf("invalid tunnel search mode %q", s.TunnelSearch.Mode)
+	}
+	if s.AutoRegion != "" && !s.AutoRegion.Valid() {
+		return fmt.Errorf("invalid launch search region %q", s.AutoRegion)
 	}
 	for region, pools := range s.TunnelSearch.ExcludedPools {
 		if !region.Valid() {

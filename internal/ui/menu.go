@@ -27,6 +27,7 @@ const (
 	screenStartupWarning
 	screenStatus
 	screenLanguage
+	screenAutoRegion
 	screenTunnelRegions
 	screenTunnelPools
 	screenTunnelEndpoints
@@ -185,9 +186,7 @@ func (m *menuModel) goBack() {
 		m.ignoreStartupWarning()
 	case screenMain:
 		return
-	case screenLanguage:
-		m.openMain()
-	case screenTunnelRegions:
+	case screenLanguage, screenAutoRegion, screenTunnelRegions:
 		m.openMain()
 	case screenTunnelPools:
 		m.showTunnelRegions()
@@ -241,6 +240,8 @@ func (m menuModel) items() []menuItem {
 		return m.statusItems()
 	case screenLanguage:
 		return m.languageItems()
+	case screenAutoRegion:
+		return m.autoRegionItems()
 	case screenTunnelRegions,
 		screenTunnelPools,
 		screenTunnelEndpoints,
@@ -301,6 +302,11 @@ func (m menuModel) mainItems() []menuItem {
 			run: func(m *menuModel) tea.Cmd {
 				return m.openTunnel()
 			},
+		},
+		{
+			label:  m.t(i18n.AutoRegionLabel),
+			detail: m.t(i18n.AutoRegionDetail),
+			run:    (*menuModel).openAutoRegion,
 		},
 		{
 			label:  m.t(i18n.MainLanguageLabel),
@@ -531,6 +537,8 @@ func (m menuModel) screenTitle() string {
 		return sectionStyle.Render(m.t(i18n.TitleStatus))
 	case screenLanguage:
 		return sectionStyle.Render(m.t(i18n.TitleLanguage))
+	case screenAutoRegion:
+		return sectionStyle.Render(m.t(i18n.AutoRegionLabel))
 	case screenTunnelRegions,
 		screenTunnelPools,
 		screenTunnelEndpoints,
@@ -552,6 +560,8 @@ func (m menuModel) screenBody() string {
 		return m.statusBody()
 	case screenLanguage:
 		return mutedStyle.Render(m.t(i18n.LanguageBody))
+	case screenAutoRegion:
+		return mutedStyle.Width(m.contentWidth()).Render(m.t(i18n.AutoRegionBody))
 	case screenTunnelRegions,
 		screenTunnelPools,
 		screenTunnelEndpoints,

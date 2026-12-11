@@ -14,13 +14,21 @@ Requires Windows 10 or 11 (x64).
 3. Open `cli.exe`.
 4. Select **Install** and approve the Windows administrator prompt (UAC).
 
+When updating, extract the new version and choose **Install** again to update the launch helper.
+
 ## Choose a tunnel
 
 1. Open **Select tunnel**.
 2. Select a game region, a tunnel group, then a node.
 3. If the game is open, restart it.
 
-To let the game choose its tunnel again, open the same region and select **Game default**. Other regions keep their settings. If the game is open, restart it.
+To let the game choose, select **Game default** for that region. If launch search is enabled for it, turn that off too. The change applies at the next game launch.
+
+## Tunnel at launch
+
+Open **Tunnel at launch** in the main menu and choose a region. At each launch, the app measures tunnels again using your search settings and skips excluded groups.
+
+The search takes up to 15 seconds. If no tunnel qualifies, the game chooses one. Turn this mode off to use your saved manual choice again.
 
 ## Tunnel list
 

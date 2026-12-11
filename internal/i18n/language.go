@@ -41,6 +41,13 @@ const (
 	MainExitLabel       Key = "main.exit.label"
 	MainExitDetail      Key = "main.exit.detail"
 
+	AutoRegionLabel     Key = "auto_region.label"
+	AutoRegionDetail    Key = "auto_region.detail"
+	AutoRegionBody      Key = "auto_region.body"
+	AutoRegionOff       Key = "auto_region.off"
+	AutoRegionOffDetail Key = "auto_region.off_detail"
+	AutoRegionUseDetail Key = "auto_region.use_detail"
+
 	StartupIgnoreLabel  Key = "startup.ignore.label"
 	StartupIgnoreDetail Key = "startup.ignore.detail"
 
