@@ -2,17 +2,30 @@
 package launch
 
 import (
+	"context"
 	"strings"
+	"time"
 
 	"github.com/SilentBless/stalzone-tunnel-switcher/internal/tunnel"
 )
 
 const overridePrefix = "-Droxy_address_override."
 
-func Args(original []string, settings tunnel.Settings) []string {
+// Args applies manual choices and, when enabled, a fresh choice for the launch region.
+func Args(ctx context.Context, original []string, settings tunnel.Settings) []string {
+	var best tunnel.Selection
+	var found bool
+	if settings.AutoRegion.Valid() && settings.Validate() == nil {
+		ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+		defer cancel()
+		best, found = tunnel.BestAtLaunch(ctx, settings)
+	}
 	var overrides []string
 	for _, region := range tunnel.Regions() {
 		selection, ok := settings.Override(region)
+		if region == settings.AutoRegion {
+			selection, ok = best, found
+		}
 		if !ok || selection.Region != region {
 			continue
 		}

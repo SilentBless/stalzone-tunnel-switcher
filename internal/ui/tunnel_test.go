@@ -68,11 +68,11 @@ func TestTunnelRerunsRejectStaleAndDuplicateReplies(t *testing.T) {
 		reply.result.ServerRTT = time.Hour
 		m.updateTunnel(reply)
 		metrics, ok := m.tunnelMenu.cache.Metrics(targets[0].Region, targets[0].Endpoint.Address, time.Now())
-		if !ok || metrics.Samples != min((round+1)*tunnelSearchProbeCount, tunnel.MaxHistory) || metrics.ServerRTT != 9 || m.tunnelMenu.pending != 1 {
+		if !ok || metrics.Samples != min((round+1)*tunnel.SearchProbeCount, tunnel.MaxHistory) || metrics.ServerRTT != 9 || m.tunnelMenu.pending != 1 {
 			t.Fatalf("round %d accepted a stale or duplicate sample: metrics=%#v pending=%d", round+1, metrics, m.tunnelMenu.pending)
 		}
 		fresh, _ := m.tunnelMenu.roundCache.Metrics(targets[0].Region, targets[0].Endpoint.Address, time.Now())
-		if fresh.Samples != tunnelSearchProbeCount || fresh.ServerRTT != 9 {
+		if fresh.Samples != tunnel.SearchProbeCount || fresh.ServerRTT != 9 {
 			t.Fatalf("round %d reused old ranking samples: %#v", round+1, fresh)
 		}
 		previous = current
@@ -178,7 +178,7 @@ func tunnelResultTestModel(count int) (menuModel, []tunnel.Target) {
 			ServerRTT: time.Duration(2*(count-index)) * time.Millisecond,
 		}
 		m.tunnelMenu.cache.Record(target, result, nil, now)
-		for range tunnelSearchProbeCount {
+		for range tunnel.SearchProbeCount {
 			m.tunnelMenu.roundCache.Record(target, result, nil, now)
 		}
 		m.tunnelMenu.probes[target.Key()] = tunnelProbeView{result: result, received: true, freshSuccess: true}
@@ -191,7 +191,7 @@ func tunnelResultTestModel(count int) (menuModel, []tunnel.Target) {
 
 func tunnelTestReply(session uint64, target tunnel.Target, result tunnel.ProbeResult) tunnelProbeMsg {
 	msg := tunnelProbeMsg{session: session, target: target, result: result}
-	for range tunnelSearchProbeCount {
+	for range tunnel.SearchProbeCount {
 		msg.samples = append(msg.samples, tunnelProbeSample{result: result, measuredAt: time.Now()})
 	}
 	return msg
@@ -216,8 +216,10 @@ func TestTunnelBestWaitsForCompleteComparisonAndEnoughReplies(t *testing.T) {
 	}
 	m.tunnelMenu.pending = 0
 	m.tunnelMenu.roundCache = tunnel.NewCache()
-	m.tunnelMenu.roundCache.Record(targets[0], tunnel.ProbeResult{ClientRTT: time.Millisecond}, nil, time.Now())
-	for range tunnelSearchProbeCount {
+	for range tunnel.MinimumReplies - 1 {
+		m.tunnelMenu.roundCache.Record(targets[0], tunnel.ProbeResult{ClientRTT: time.Millisecond}, nil, time.Now())
+	}
+	for range tunnel.MinimumReplies {
 		m.tunnelMenu.roundCache.Record(targets[1], tunnel.ProbeResult{ClientRTT: 2 * time.Millisecond}, nil, time.Now())
 	}
 	ranked := m.tunnelRankedResults()

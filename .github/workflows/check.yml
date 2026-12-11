@@ -23,3 +23,7 @@ jobs:
       - name: Format, vet, build, and test
         shell: bash
         run: bash scripts/check.sh
+      - name: Build with the Windows batch script
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call scripts\win-build.bat

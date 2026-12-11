@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 
@@ -31,7 +32,7 @@ func run(args []string) (int, error) {
 	}
 	settings, err := tunnel.LoadOverrides()
 	if err == nil {
-		args = launch.Args(args, settings)
+		args = launch.Args(context.Background(), args, settings)
 	}
 	return process.Run(args)
 }

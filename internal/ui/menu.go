@@ -2,6 +2,7 @@
 package ui
 
 import (
+	"os/exec"
 	"strings"
 	"time"
 
@@ -26,6 +27,7 @@ const (
 	screenStartupWarning
 	screenStatus
 	screenLanguage
+	screenAutoRegion
 	screenTunnelRegions
 	screenTunnelPools
 	screenTunnelEndpoints
@@ -112,6 +114,22 @@ func (m menuModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case actionResultMsg:
 		return m, m.setNotice(msg.kind, msg.text)
+	case tunnelExportMsg:
+		var cmd tea.Cmd
+		switch {
+		case msg.err != nil:
+			cmd = m.setNotice(noticeError, m.t(i18n.NoticeExportFailed, msg.err.Error()))
+		case msg.empty:
+			cmd = m.setNotice(noticeWarning, m.t(i18n.NoticeExportNone))
+		default:
+			openInNotepad(msg.path)
+			if msg.missing != "" {
+				cmd = m.setNotice(noticeWarning, m.t(i18n.NoticeExportPartial, msg.path, msg.missing))
+			} else {
+				cmd = m.setNotice(noticeSuccess, m.t(i18n.NoticeExportDone, msg.path))
+			}
+		}
+		return m, cmd
 	case clearNoticeMsg:
 		if m.noticeID == msg.id {
 			m.clearNotice()
@@ -128,19 +146,23 @@ func (m menuModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m menuModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
-	case "ctrl+c", "q":
+	case "ctrl+c", "q", "й":
 		return m, tea.Quit
 	case "esc", "backspace", "left":
 		m.goBack()
 		return m, nil
-	case "up", "k":
+	case "up", "k", "л":
 		if m.selected > 0 {
 			m.selected--
+		} else {
+			m.selected = len(m.items()) - 1
 		}
 		return m, nil
-	case "down", "j":
+	case "down", "j", "о":
 		if max := len(m.items()) - 1; m.selected < max {
 			m.selected++
+		} else {
+			m.selected = 0
 		}
 		return m, nil
 	case "enter", " ":
@@ -164,9 +186,7 @@ func (m *menuModel) goBack() {
 		m.ignoreStartupWarning()
 	case screenMain:
 		return
-	case screenLanguage:
-		m.openMain()
-	case screenTunnelRegions:
+	case screenLanguage, screenAutoRegion, screenTunnelRegions:
 		m.openMain()
 	case screenTunnelPools:
 		m.showTunnelRegions()
@@ -220,6 +240,8 @@ func (m menuModel) items() []menuItem {
 		return m.statusItems()
 	case screenLanguage:
 		return m.languageItems()
+	case screenAutoRegion:
+		return m.autoRegionItems()
 	case screenTunnelRegions,
 		screenTunnelPools,
 		screenTunnelEndpoints,
@@ -282,11 +304,23 @@ func (m menuModel) mainItems() []menuItem {
 			},
 		},
 		{
+			label:  m.t(i18n.AutoRegionLabel),
+			detail: m.t(i18n.AutoRegionDetail),
+			run:    (*menuModel).openAutoRegion,
+		},
+		{
 			label:  m.t(i18n.MainLanguageLabel),
 			detail: m.t(i18n.MainLanguageDetail),
 			run: func(m *menuModel) tea.Cmd {
 				m.openLanguage()
 				return nil
+			},
+		},
+		{
+			label:  m.t(i18n.MainExportLabel),
+			detail: m.t(i18n.MainExportDetail),
+			run: func(m *menuModel) tea.Cmd {
+				return m.exportTunnels()
 			},
 		},
 		{
@@ -503,6 +537,8 @@ func (m menuModel) screenTitle() string {
 		return sectionStyle.Render(m.t(i18n.TitleStatus))
 	case screenLanguage:
 		return sectionStyle.Render(m.t(i18n.TitleLanguage))
+	case screenAutoRegion:
+		return sectionStyle.Render(m.t(i18n.AutoRegionLabel))
 	case screenTunnelRegions,
 		screenTunnelPools,
 		screenTunnelEndpoints,
@@ -524,6 +560,8 @@ func (m menuModel) screenBody() string {
 		return m.statusBody()
 	case screenLanguage:
 		return mutedStyle.Render(m.t(i18n.LanguageBody))
+	case screenAutoRegion:
+		return mutedStyle.Width(m.contentWidth()).Render(m.t(i18n.AutoRegionBody))
 	case screenTunnelRegions,
 		screenTunnelPools,
 		screenTunnelEndpoints,
@@ -710,6 +748,13 @@ func installCmd(catalog *i18n.Catalog, lang i18n.Language) tea.Cmd {
 			return actionResultMsg{kind: noticeSuccess, text: catalog.T(lang, i18n.NoticeInstallDone)}
 		}
 	}
+}
+
+func openInNotepad(path string) {
+	if path == "" {
+		return
+	}
+	_ = exec.Command("notepad.exe", path).Start() // .Start() doesn't block parent
 }
 
 func uninstallCmd(catalog *i18n.Catalog, lang i18n.Language) tea.Cmd {
