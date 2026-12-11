@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"maps"
 	"strings"
 	"time"
 
@@ -77,13 +78,14 @@ type tunnelProbeMsg struct {
 }
 
 type tunnelExportMsg struct {
-	path  string
-	err   error
-	empty bool
+	path    string
+	err     error
+	empty   bool
+	missing string
 }
 
 func (m *menuModel) exportTunnels() tea.Cmd {
-	catalogs := m.tunnelMenu.catalogs
+	catalogs := maps.Clone(m.tunnelMenu.catalogs)
 	m.setStickyNotice(noticeInfo, m.t(i18n.NoticeExporting))
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -93,7 +95,13 @@ func (m *menuModel) exportTunnels() tea.Cmd {
 			return tunnelExportMsg{empty: true}
 		}
 		path, err := tunnel.SaveExport(fetched)
-		return tunnelExportMsg{path: path, err: err}
+		var missing []string
+		for _, region := range tunnel.Regions() {
+			if _, ok := fetched[region]; !ok {
+				missing = append(missing, region.Label())
+			}
+		}
+		return tunnelExportMsg{path: path, err: err, missing: strings.Join(missing, ", ")}
 	}
 }
 

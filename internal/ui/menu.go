@@ -114,15 +114,21 @@ func (m menuModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case actionResultMsg:
 		return m, m.setNotice(msg.kind, msg.text)
 	case tunnelExportMsg:
+		var cmd tea.Cmd
 		switch {
 		case msg.err != nil:
-			return m, m.setNotice(noticeError, m.t(i18n.NoticeExportFailed, msg.err.Error()))
+			cmd = m.setNotice(noticeError, m.t(i18n.NoticeExportFailed, msg.err.Error()))
 		case msg.empty:
-			return m, m.setNotice(noticeWarning, m.t(i18n.NoticeExportNone))
+			cmd = m.setNotice(noticeWarning, m.t(i18n.NoticeExportNone))
 		default:
 			openInNotepad(msg.path)
-			return m, m.setNotice(noticeSuccess, m.t(i18n.NoticeExportDone, msg.path))
+			if msg.missing != "" {
+				cmd = m.setNotice(noticeWarning, m.t(i18n.NoticeExportPartial, msg.path, msg.missing))
+			} else {
+				cmd = m.setNotice(noticeSuccess, m.t(i18n.NoticeExportDone, msg.path))
+			}
 		}
+		return m, cmd
 	case clearNoticeMsg:
 		if m.noticeID == msg.id {
 			m.clearNotice()

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"strings"
+	"sync"
 )
 
 const (
@@ -78,6 +79,9 @@ func center(s string, width int) string {
 
 // leftAt pads s to width with s starting at column start.
 func leftAt(s string, width, start int) string {
+	if len(s) >= width {
+		return s
+	}
 	start = max(0, min(start, width-len(s)))
 	return strings.Repeat(" ", start) + s + strings.Repeat(" ", width-start-len(s))
 }
@@ -98,14 +102,25 @@ func SaveExport(catalogs map[Region]Catalog) (string, error) {
 // FetchAll returns a catalog per region, reusing cached entries and fetching
 // the rest from the API. Regions that fail are omitted.
 func FetchAll(ctx context.Context, cached map[Region]Catalog) map[Region]Catalog {
-	catalogs := make(map[Region]Catalog, len(regions))
-	for _, region := range regions {
-		if catalog, ok := cached[region]; ok && len(catalog.Pools) > 0 {
-			catalogs[region] = catalog
+	results := make([]Catalog, len(regions))
+	var wg sync.WaitGroup
+	for i, region := range regions {
+		if catalog := cached[region]; len(catalog.Pools) > 0 {
+			results[i] = catalog
 			continue
 		}
-		if catalog, err := Fetch(ctx, region); err == nil {
-			catalogs[region] = catalog
+		wg.Go(func() {
+			if catalog, err := Fetch(ctx, region); err == nil {
+				results[i] = catalog
+			}
+		})
+	}
+	wg.Wait()
+
+	catalogs := make(map[Region]Catalog, len(regions))
+	for i, catalog := range results {
+		if len(catalog.Pools) > 0 {
+			catalogs[regions[i]] = catalog
 		}
 	}
 	return catalogs

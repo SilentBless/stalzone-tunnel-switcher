@@ -109,8 +109,9 @@
 "notice.tunnel.settings_load" = "Could not load overrides.json; changes are disabled: {{.Arg0}}"
 "notice.tunnel.settings" = "Could not update overrides.json: {{.Arg0}}"
 "notice.tunnel.cache" = "Could not update tunnel statistics cache: {{.Arg0}}"
-"notice.exporting" = "In progress... Wait 10 seconds, please"
-"notice.export.done" = "Tunnels saved and opened: {{.Arg0}}"
+"notice.exporting" = "Fetching tunnel lists..."
+"notice.export.done" = "Tunnels saved: {{.Arg0}}"
+"notice.export.partial" = "Tunnels saved: {{.Arg0}}. Missing regions: {{.Arg1}}."
 "notice.export.none" = "Could not fetch tunnel lists for any region."
 "notice.export.failed" = "Could not save tunnels: {{.Arg0}}"
 

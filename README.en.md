@@ -22,6 +22,10 @@ Requires Windows 10 or 11 (x64).
 
 To let the game choose its tunnel again, open the same region and select **Game default**. Other regions keep their settings. If the game is open, restart it.
 
+## Tunnel list
+
+Choose **Export tunnels** in the main menu to save the list to `tunnels.txt`. If some regions are unavailable, the app shows which ones are missing from the file.
+
 ## Uninstall
 
 Open `cli.exe` and select **Uninstall**. Approve the Windows prompt (UAC). Delete the folder only after the uninstall succeeds.

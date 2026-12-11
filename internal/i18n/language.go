@@ -137,6 +137,7 @@ const (
 	NoticeTunnelCache        Key = "notice.tunnel.cache"
 	NoticeExporting          Key = "notice.exporting"
 	NoticeExportDone         Key = "notice.export.done"
+	NoticeExportPartial      Key = "notice.export.partial"
 	NoticeExportNone         Key = "notice.export.none"
 	NoticeExportFailed       Key = "notice.export.failed"
 
