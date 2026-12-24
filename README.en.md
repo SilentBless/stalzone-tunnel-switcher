@@ -22,6 +22,8 @@ When updating, extract the new version and choose **Install** again to update th
 2. Select a game region, a tunnel group, then a node.
 3. If the game is open, restart it.
 
+You can select a tunnel manually even if it does not reply to probes or reports a connection limit. To use that choice, turn off **Tunnel at launch** for that region.
+
 To let the game choose, select **Game default** for that region. If launch search is enabled for it, turn that off too. The change applies at the next game launch.
 
 ## Tunnel at launch

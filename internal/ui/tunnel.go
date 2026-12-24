@@ -647,7 +647,7 @@ func (m menuModel) tunnelEndpointItems() []menuItem {
 	items := make([]menuItem, 0, len(m.tunnelMenu.targets)+1)
 	for _, target := range m.tunnelMenu.targets {
 		target := target
-		label, detail, disabled, tone := m.tunnelEndpointPresentation(target)
+		label, detail, tone := m.tunnelEndpointPresentation(target)
 		if relativeTone, ok := tones[target.Key()]; ok {
 			tone = relativeTone
 		}
@@ -656,7 +656,7 @@ func (m menuModel) tunnelEndpointItems() []menuItem {
 			label:    target.Endpoint.Name + "  " + label,
 			detail:   detail,
 			active:   active,
-			disabled: disabled || m.tunnelSettingsLocked(),
+			disabled: m.tunnelSettingsLocked(),
 			tone:     tone,
 			run: func(m *menuModel) tea.Cmd {
 				return m.selectTunnelTarget(target)
@@ -852,13 +852,16 @@ func (m menuModel) tunnelResultItems() []menuItem {
 		})
 	}
 	for _, target := range unavailable {
-		label, detail, _, tone := m.tunnelEndpointPresentation(target)
+		label, detail, tone := m.tunnelEndpointPresentation(target)
 		items = append(items, menuItem{
 			label:    target.Pool + " / " + target.Endpoint.Name + "  " + label,
 			detail:   detail,
 			active:   m.tunnelSelectionMatches(target),
-			disabled: true,
+			disabled: m.tunnelSettingsLocked(),
 			tone:     tone,
+			run: func(m *menuModel) tea.Cmd {
+				return m.selectTunnelTarget(target)
+			},
 		})
 	}
 	return append(items, m.tunnelBackItem(m.t(i18n.BackPrevious), func(m *menuModel) {
@@ -1053,7 +1056,7 @@ func (m menuModel) tunnelBody() string {
 
 func (m menuModel) tunnelEndpointPresentation(
 	target tunnel.Target,
-) (label, detail string, disabled bool, tone lipgloss.TerminalColor) {
+) (label, detail string, tone lipgloss.TerminalColor) {
 	view := m.tunnelMenu.probes[target.Key()]
 	metrics, hasMetrics := m.tunnelMenu.cache.Metrics(
 		target.Region,
@@ -1070,32 +1073,32 @@ func (m menuModel) tunnelEndpointPresentation(
 	case !view.received && limited:
 		label = m.t(i18n.TunnelEndpointCheckingLast)
 		detail = target.Endpoint.Address + "\n" + m.t(i18n.TunnelEndpointLimited)
-		return label, detail, true, colorAmber
+		return label, detail, colorAmber
 
 	case !view.received && hasMetrics:
 		label = m.t(i18n.TunnelEndpointCached, formatTunnelLatency(metrics.Ping))
 		detail = target.Endpoint.Address + "\n" + m.tunnelHistoryDetail(metrics)
-		return label, detail, true, colorMuted
+		return label, detail, colorMuted
 
 	case !view.received:
 		label = m.t(i18n.TunnelEndpointChecking)
 		detail = target.Endpoint.Address
-		return label, detail, true, colorMuted
+		return label, detail, colorMuted
 
 	case view.err != nil:
 		if limited {
 			label = m.t(i18n.TunnelEndpointNoResponseLast)
 			detail = target.Endpoint.Address + "\n" + label
-			return label, detail, true, colorAmber
+			return label, detail, colorAmber
 		}
 		label = m.t(i18n.TunnelEndpointNoResponse)
 		detail = target.Endpoint.Address + "\n" + m.t(i18n.TunnelEndpointNoResponse)
-		return label, detail, true, colorMuted
+		return label, detail, colorMuted
 
 	case view.result.LimitReached:
 		label = m.t(i18n.TunnelEndpointLimited)
 		detail = target.Endpoint.Address + "\n" + m.t(i18n.TunnelEndpointLimited)
-		return label, detail, true, colorRed
+		return label, detail, colorRed
 
 	default:
 		total := view.result.ClientRTT + view.result.ServerRTT
@@ -1110,7 +1113,7 @@ func (m menuModel) tunnelEndpointPresentation(
 		if hasMetrics {
 			detail += "\n" + m.tunnelHistoryDetail(metrics)
 		}
-		return label, detail, !view.freshSuccess, colorGreen
+		return label, detail, colorGreen
 	}
 }
 

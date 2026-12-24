@@ -15,6 +15,45 @@ import (
 	"github.com/SilentBless/stalzone-tunnel-switcher/internal/tunnel"
 )
 
+func TestManualSelectionDoesNotRequireProbe(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		view tunnelProbeView
+	}{
+		{"pending", tunnelProbeView{}},
+		{"timeout", tunnelProbeView{received: true, err: tunnel.ErrProbeTimeout}},
+		{"limited", tunnelProbeView{received: true, freshSuccess: true, result: tunnel.ProbeResult{LimitReached: true}}},
+	} {
+		for _, screen := range []string{"pool", "results"} {
+			t.Run(screen+"/"+tt.name, func(t *testing.T) {
+				t.Setenv("AppData", t.TempDir())
+				m, targets := tunnelResultTestModel(1)
+				target := targets[0]
+				m.tunnelMenu.probes[target.Key()] = tt.view
+				items := m.tunnelEndpointItems()
+				if screen == "results" {
+					items = m.tunnelResultItems()
+				}
+				for _, item := range items {
+					if !strings.Contains(item.label, target.Endpoint.Name) {
+						continue
+					}
+					if item.disabled || item.run == nil {
+						t.Fatal("manual selection is unavailable")
+					}
+					item.run(&m)
+					saved, err := tunnel.LoadOverrides()
+					if err != nil || saved.TunnelOverrides[target.Region].Address != target.Endpoint.Address {
+						t.Fatalf("manual override not saved: %v, %v", saved.TunnelOverrides, err)
+					}
+					return
+				}
+				t.Fatal("target missing from menu")
+			})
+		}
+	}
+}
+
 func TestTunnelResultsRankEveryAvailableTargetBySelectedMode(t *testing.T) {
 	t.Parallel()
 
